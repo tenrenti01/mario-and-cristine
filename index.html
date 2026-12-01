@@ -85,12 +85,12 @@ a{color:inherit}
 .letter::before{content:"";position:absolute;inset:4.5%;border:1px solid rgba(178,156,194,.75);outline:1px solid rgba(178,156,194,.35);outline-offset:4px;border-radius:2px}
 .letter-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--plum)}
 .l-sprig{width:7cqw;height:auto;margin-bottom:1.4cqw}
-.l-kicker{font-size:2.5cqw;letter-spacing:.34em;font-weight:500;margin:0;padding-left:.34em}
-.l-names{font-family:var(--script);font-size:9.8cqw;line-height:1.25;margin:.4cqw 0 .6cqw;padding:0 3cqw}
+.l-kicker{font-size:2.5cqw;letter-spacing:.42em;font-weight:500;margin:0;padding-left:.42em}
+.l-names{font-family:var(--script);font-size:9.8cqw;line-height:1.25;margin:.4cqw 0 .6cqw;padding:0 .3em}
 .l-rule{width:22cqw;height:1px;background:var(--lav);margin:.6cqw 0 2.2cqw;position:relative}
 .l-rule::after{content:"";position:absolute;left:50%;top:50%;width:1.3cqw;height:1.3cqw;background:var(--lav);transform:translate(-50%,-50%) rotate(45deg)}
-.l-date{font-size:4.2cqw;letter-spacing:.3em;margin:0;font-weight:500;padding-left:.3em}
-.l-sub{font-size:2.3cqw;letter-spacing:.36em;margin:1.2cqw 0 0;padding-left:.36em;color:var(--plum2)}
+.l-date{font-size:4.2cqw;letter-spacing:.32em;margin:0;font-weight:500;padding-left:.32em}
+.l-sub{font-size:2.3cqw;letter-spacing:.38em;margin:1.2cqw 0 0;padding-left:.38em;color:var(--plum2);font-weight:500}
 .hint-open{margin:0;font-weight:500;letter-spacing:.06em;font-size:clamp(18px,1.4vw + 8px,27px);text-transform:uppercase;position:relative;z-index:3}
 .hint-open span{background:linear-gradient(90deg,var(--plum) 0 38%,#a98bc9 50%,var(--plum) 62% 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3.4s linear infinite}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:-160% 0}}
@@ -204,6 +204,10 @@ a{color:inherit}
 .c-rule::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:var(--lav);transform:translate(-50%,-50%) rotate(45deg)}
 .c-date{margin:0;font-weight:500;letter-spacing:.32em;padding-left:.32em;font-size:clamp(24px,1.8vw + 10px,46px);perspective:600px}
 .c-sub{margin:.8em 0 0;letter-spacing:.38em;padding-left:.38em;font-size:clamp(13px,.7vw + 8px,20px);color:var(--plum2);font-weight:500}
+
+.morph-paper{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--paper-noise),linear-gradient(180deg,#fffdf8,#f8f3ea)}
+.morph-paper i{position:absolute;border:1px solid rgba(178,156,194,.75);outline:1px solid rgba(178,156,194,.35);outline-offset:4px;border-radius:2px}
+.scene.morph .card-content [data-a],.scene.morph .card-content .ch,.scene.morph .card-frame{animation:none !important}
 
 /* ---------- 1 story ---------- */
 .oval-wrap{position:relative;width:min(33vh,58vw,350px);aspect-ratio:2/3;margin:clamp(14px,2.6vh,34px) auto 0}
@@ -515,7 +519,6 @@ body.menu-open .menu-list li{animation:a-rise .9s var(--eo) calc(.3s + var(--i) 
   .ch-title{font-size:14px}
   .faq-card{border-radius:18px}
   .c-names{font-size:clamp(42px,11.5vw,64px);padding:0}
-  .c-date{letter-spacing:.22em}
 }
 @media (max-height:640px) and (min-width:821px){
   .oval-wrap{width:min(30vh,58vw,350px)}
@@ -1157,7 +1160,7 @@ async function go(n, o = {}) {
   await Promise.all(t.anims.map(a => a.finished.catch(() => {})));
   if (t.extra) await t.extra;
   t.anims.forEach(a => a.cancel());
-  out.style.visibility = 'hidden'; out.classList.remove('in', 'active');
+  out.style.visibility = 'hidden'; out.classList.remove('in', 'active', 'morph');
   out.style.zIndex = inn.style.zIndex = '';
   out.style.backfaceVisibility = out.style.webkitBackfaceVisibility = '';
   cur = n; busy = false;
@@ -1352,6 +1355,7 @@ async function closeEnvelope() {
   const shells = ['#shBack', '#shFront', '#shFlap'].map(id => $(id));
   const parts = [intro, bg, copy, hint, stage, fl, env, ...shells, flap, mover, content, seal, sealIn, $('.seal-full')];
   parts.forEach(clearAnims);
+  fl.style.animation = 'none'; fl.style.transform = 'none';   // hold the envelope still and level
 
   // pose the envelope as it was just after opening (card out, flap up) — still invisible
   stageEl.style.zIndex = 22; stageEl.style.background = 'transparent';
@@ -1359,7 +1363,7 @@ async function closeEnvelope() {
   env.appendChild(seal); seal.classList.remove('pressed', 'squished', 'on-flap');
   hold(sealIn, { opacity: 0 });
   flap.classList.add('open'); $('#shFlap').style.zIndex = 1; hold(flap, { transform: 'rotateX(180deg)' });
-  mover.style.zIndex = 8; mover.style.transform = 'translateY(-100%)';
+  mover.style.zIndex = 8; mover.style.transform = 'translateY(-100%)'; mover.style.opacity = '';
   const shift = Math.min(innerHeight * .16, 150);
   hold(stage, { transform: `translateY(${shift}px)` });
   hold(copy, { opacity: 0 }); hold(hint, { opacity: 0 });
@@ -1373,20 +1377,55 @@ async function closeEnvelope() {
   const ix = (W - Rc.width / k) / 2, iy = (H - Rc.height / k) / 2;
   const dx = Rc.left + Rc.width / 2 - W / 2, dy = Rc.top + Rc.height / 2 - H / 2;
 
-  /* 1 · the page shrinks into a small card while the envelope rises back */
+  /* 1 · the last page morphs into the invitation card while the envelope rises back */
+  const MORPH = T(1700);
   clearAnims(intro);
   intro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(1100), delay: T(250), easing: 'ease', fill: 'both' });
   bg.animate([{ transform: 'scale(1.3)', filter: `blur(${12 * BLUR}px)` }, { transform: 'scale(1)', filter: 'blur(0px)' }], { duration: T(1900), easing: EIO, fill: 'forwards' });
   shells.forEach(el => { clearAnims(el); el.animate([{ transform: 'translateY(70vh) rotate(5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T(1500), delay: T(450), easing: EO, fill: 'forwards' }); });
   last.style.zIndex = 2;
-  await last.animate([
-    { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { transform: `translate(${dx}px,${dy}px) scale(${k})`, clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px round ${6 / k}px)` }
-  ], { duration: T(1600), easing: EIO, fill: 'forwards' }).finished;
+  const zoomL = parseFloat(last.querySelector('.content').style.zoom) || 1;
+  const anims = [];
+  // the page's edges close in to the card's shape
+  anims.push(last.animate([
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+    { clipPath: `inset(${Rc.top}px ${W - Rc.left - Rc.width}px ${H - Rc.top - Rc.height}px ${Rc.left}px round 3px)` }
+  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
+  // the lavender turns into card paper, with the card's border
+  const paper = document.createElement('div'); paper.className = 'morph-paper'; paper.innerHTML = '<i></i>'; last.appendChild(paper);
+  anims.push(paper.animate([{ opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 1 }], { duration: MORPH, easing: 'ease', fill: 'forwards' }));
+  const pf = paper.querySelector('i');
+  anims.push(pf.animate([
+    { top: '24px', right: '24px', bottom: '24px', left: '24px' },
+    { top: (Rc.top + Rc.height * .045) + 'px', right: (W - Rc.left - Rc.width + Rc.width * .045) + 'px', bottom: (H - Rc.top - Rc.height + Rc.height * .045) + 'px', left: (Rc.left + Rc.width * .045) + 'px' }
+  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
+  // "Mario & Cristine" glides into its place on the card
+  const nm = last.querySelector('.close-names'), ln = mover.querySelector('.l-names');
+  const rng = document.createRange(); rng.selectNodeContents(nm);
+  const tb = rng.getBoundingClientRect(), eb = nm.getBoundingClientRect(), lb = ln.getBoundingClientRect();
+  nm.style.transformOrigin = `${(tb.left + tb.width / 2 - eb.left) / zoomL}px ${(tb.top + tb.height / 2 - eb.top) / zoomL}px`;
+  const nsc = parseFloat(getComputedStyle(ln).fontSize) / (parseFloat(getComputedStyle(nm).fontSize) * zoomL);
+  const ndx = (lb.left + lb.width / 2 - (tb.left + tb.width / 2)) / zoomL, ndy = (lb.top + lb.height / 2 - (tb.top + tb.height / 2)) / zoomL;
+  anims.push(nm.animate([
+    { transform: 'translate(0px,0px) scale(1)', color: '#f2f1eb' },
+    { transform: `translate(${ndx}px,${ndy}px) scale(${nsc})`, color: '#422244' }
+  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
+  // the photo and the other lines drift toward the card and melt away
+  const ccx = Rc.left + Rc.width / 2, ccy = Rc.top + Rc.height / 2;
+  last.querySelectorAll('.close-photo, .with, .close-note, .close-text .pill-wrap').forEach(el => {
+    const r = el.getBoundingClientRect();
+    const tx = (ccx - (r.left + r.width / 2)) * .5 / zoomL, ty = (ccy - (r.top + r.height / 2)) * .5 / zoomL;
+    anims.push(el.animate([
+      { transform: 'translate(0px,0px) scale(1)', opacity: 1, filter: 'blur(0px)' },
+      { transform: `translate(${tx}px,${ty}px) scale(.5)`, opacity: 0, filter: 'blur(5px)' }
+    ], { duration: T(850), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+  });
+  await Promise.all(anims.map(a => a.finished.catch(() => {})));
 
-  /* 2 · it turns back into the invitation card */
-  await last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(500), easing: 'ease', fill: 'forwards' }).finished;
-  last.getAnimations().forEach(a => a.cancel());
+  /* 2 · the card's own details (sprig, date, border) appear as the page hands over to the real card */
+  await last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(650), easing: 'ease', fill: 'forwards' }).finished;
+  last.getAnimations().forEach(a => a.cancel()); anims.forEach(a => a.cancel());
+  paper.remove(); nm.style.transformOrigin = '';
   last.style.visibility = 'hidden'; last.classList.remove('in', 'active'); last.style.zIndex = '';
   stageEl.style.zIndex = ''; stageEl.style.background = '';
   await wait(T(200));
@@ -1418,14 +1457,12 @@ async function closeEnvelope() {
   await wait(T(950));
 
   /* 6 · the camera settles back on the closed envelope */
-  const frozen = fl.style.transform;
   clearAnims(stage);
   stage.animate([{ transform: `translateY(${shift}px)` }, { transform: 'translateY(0px)' }], { duration: T(1300), easing: EIO, fill: 'forwards' });
   clearAnims(copy);
   copy.animate([{ opacity: 0, transform: 'translateY(-30px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: T(1300), delay: T(300), easing: EO, fill: 'forwards' });
   clearAnims(hint);
   hint.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: T(900), delay: T(900), easing: EO, fill: 'forwards' });
-  if (frozen) fl.animate([{ transform: frozen }, { transform: 'none' }], { duration: T(800), easing: 'ease-in-out', fill: 'forwards' });
   await wait(T(1850));
 
   // back to a clean, closed envelope — ready to be opened again
@@ -1446,7 +1483,8 @@ async function openEnvelope() {
   if (opened || !introArmed) return; opened = true;
   intro.classList.remove('armed'); tiltOn = false;
   const fl = $('.env-float'), tilt = $('.env-tilt'), stage = $('.env-stage');
-  const m = getComputedStyle(fl).transform; fl.style.animation = 'none'; fl.style.transform = m === 'none' ? '' : m;
+  const m = getComputedStyle(fl).transform; fl.style.animation = 'none'; fl.style.transform = 'none';
+  if (m !== 'none') fl.animate([{ transform: m }, { transform: 'none' }], { duration: T(700), easing: 'ease-out' });   // level the envelope
   tilt.style.setProperty('--rx', '0deg'); tilt.style.setProperty('--ry', '0deg');
   $('.hint-open').animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(12px)' }], { duration: T(500), fill: 'forwards' });
 
@@ -1487,22 +1525,48 @@ async function openEnvelope() {
   mover.style.zIndex = 8;
   await wait(T(220));
 
-  /* 4 · camera pushes into the letter while the envelope falls away */
-  const lr = mover.getBoundingClientRect();
-  const dx = innerWidth / 2 - (lr.left + lr.width / 2), dy = innerHeight / 2 - (lr.top + lr.height / 2);
-  const sc = Math.max(innerWidth / lr.width, innerHeight / lr.height) * 1.18;
+  /* 4 · the card itself grows into page 1: its paper stretches to fill the screen,
+         its border becomes the page border, and every line glides to its place */
+  const MORPH = T(1700);
+  const page = scenes[0], stageEl = $('#stage'), W = innerWidth, H = innerHeight;
+  const L = mover.getBoundingClientRect();
+  const pairs = [['.l-sprig', '.c-sprig', 'w'], ['.l-kicker', '.c-kicker'], ['.l-names', '.c-names'], ['.l-rule', '.c-rule', 'w'], ['.l-date', '.c-date'], ['.l-sub', '.c-sub']]
+    .map(([a, b, m]) => [mover.querySelector(a), page.querySelector(b), m]);
+  const from = pairs.map(([a]) => a.getBoundingClientRect());
+  stageEl.style.zIndex = 22; stageEl.style.background = 'transparent';
+  cur = 0; page.style.visibility = 'visible';
+  page.style.setProperty('--t', (MORPH - 200) + 'ms');
+  page.classList.add('morph', 'active', 'in');
+  updateHud(0);
+  const to = pairs.map(([, b]) => b.getBoundingClientRect());
+  const zoom = parseFloat(page.querySelector('.content').style.zoom) || 1;
+  const anims = [];
+  anims.push(page.animate([
+    { clipPath: `inset(${L.top}px ${W - L.right}px ${H - L.bottom}px ${L.left}px round 3px)` },
+    { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
+  ], { duration: MORPH, easing: EIO, fill: 'both' }));
+  mover.style.opacity = 0;                    // page 1 now stands exactly where the card was
+  pairs.forEach(([, b, m], i) => {
+    const A = from[i], B = to[i];
+    const sc = m === 'w' ? A.width / B.width : A.height / B.height;
+    const dx = (A.left + A.width / 2 - (B.left + B.width / 2)) / zoom, dy = (A.top + A.height / 2 - (B.top + B.height / 2)) / zoom;
+    anims.push(b.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc})` }, { transform: 'translate(0px,0px) scale(1)' }], { duration: MORPH, easing: EIO, fill: 'both' }));
+  });
+  const frame = page.querySelector('.card-frame'), fcs = getComputedStyle(frame);
+  anims.push(frame.animate([
+    { top: (L.top + L.height * .045) + 'px', right: (W - L.right + L.width * .045) + 'px', bottom: (H - L.bottom + L.height * .045) + 'px', left: (L.left + L.width * .045) + 'px' },
+    { top: fcs.top, right: fcs.right, bottom: fcs.bottom, left: fcs.left }
+  ], { duration: MORPH, easing: EIO, fill: 'both' }));
   ['#shBack', '#shFront', '#shFlap'].forEach(id => $(id).animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(70vh) rotate(5deg)', opacity: 0 }], { duration: T(1400), easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' }));
   $('.intro-bg').animate([{ transform: 'scale(1)', filter: 'blur(0px)' }, { transform: 'scale(1.3)', filter: `blur(${12 * BLUR}px)` }], { duration: T(1800), easing: EIO, fill: 'forwards' });
-  $('.letter-content').animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1)', offset: .45 }, { opacity: 0, transform: 'scale(1.12)' }], { duration: T(1700), easing: 'ease-in', fill: 'forwards' });
-  mover.animate([{ transform: 'translate(0px,0px) translateY(-100%) scale(1)' }, { transform: `translate(${dx}px,${dy}px) translateY(-100%) scale(${sc})` }], { duration: T(1800), easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-  setTimeout(() => fx.burst(innerWidth / 2, innerHeight / 2, TOUCH ? 30 : 55, { speed: 10, g: .07, life: 230 }), T(1100));
-  await wait(T(1650));
-
-  /* 5 · dissolve into the story */
-  enterFirst(450);
-  ready = true; body.classList.add('ready');
-  await intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(1000), easing: 'ease', fill: 'forwards' }).finished;
+  await Promise.all(anims.map(a => a.finished.catch(() => {})));
+  anims.forEach(a => a.cancel());
+  stageEl.style.zIndex = ''; stageEl.style.background = '';
   intro.style.display = 'none';
+
+  /* 5 · the flowers bloom in (CSS, timed by --t) and the page is ready */
+  fx.burst(W / 2, H * .45, TOUCH ? 24 : 40, { speed: 7, g: .05, spread: W * .4, life: 220 });
+  ready = true; body.classList.add('ready');
 }
 
 /* =========================================================
