@@ -205,8 +205,10 @@ a{color:inherit}
 .c-date{margin:0;font-weight:500;letter-spacing:.32em;padding-left:.32em;font-size:clamp(24px,1.8vw + 10px,46px);perspective:600px}
 .c-sub{margin:.8em 0 0;letter-spacing:.38em;padding-left:.38em;font-size:clamp(13px,.7vw + 8px,20px);color:var(--plum2);font-weight:500}
 
-.morph-paper{position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--paper-noise),linear-gradient(180deg,#fffdf8,#f8f3ea)}
-.morph-paper i{position:absolute;border:1px solid rgba(178,156,194,.75);outline:1px solid rgba(178,156,194,.35);outline-offset:4px;border-radius:2px}
+.letter.closing{background:var(--lav)}
+.letter.closing::before,.letter.closing .letter-content{display:none}
+.scene.snapshot,.scene.snapshot *{animation:none !important;transition:none !important}
+.scene.snapshot .lines path{stroke-dashoffset:0}
 .scene.morph .card-content [data-a],.scene.morph .card-content .ch,.scene.morph .card-frame{animation:none !important}
 
 /* ---------- 1 story ---------- */
@@ -1363,6 +1365,11 @@ async function closeEnvelope() {
   env.appendChild(seal); seal.classList.remove('pressed', 'squished', 'on-flap');
   hold(sealIn, { opacity: 0 });
   flap.classList.add('open'); $('#shFlap').style.zIndex = 1; hold(flap, { transform: 'rotateX(180deg)' });
+  // the card takes the page's own shape (a perfect miniature of it), sized to fit inside the envelope
+  const er = env.getBoundingClientRect(), PW = innerWidth, PH = innerHeight;
+  let chh = er.height * .88, cww = chh * PW / PH;
+  if (cww > er.width * .92) { cww = er.width * .92; chh = cww * PH / PW; }
+  Object.assign(mover.style, { left: (er.width - cww) / 2 + 'px', right: 'auto', width: cww + 'px', top: (er.height - chh) / 2 + 'px', height: chh + 'px' });
   mover.style.zIndex = 8; mover.style.transform = 'translateY(-100%)'; mover.style.opacity = '';
   const shift = Math.min(innerHeight * .16, 150);
   hold(stage, { transform: `translateY(${shift}px)` });
@@ -1377,58 +1384,38 @@ async function closeEnvelope() {
   const ix = (W - Rc.width / k) / 2, iy = (H - Rc.height / k) / 2;
   const dx = Rc.left + Rc.width / 2 - W / 2, dy = Rc.top + Rc.height / 2 - H / 2;
 
-  /* 1 · the last page morphs into the invitation card while the envelope rises back */
-  const MORPH = T(1700);
+  /* 1 · the whole last page shrinks — photo, names and all — into a card the size of the letter */
+  const SHRINK = T(1800);
   clearAnims(intro);
   intro.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(1100), delay: T(250), easing: 'ease', fill: 'both' });
   bg.animate([{ transform: 'scale(1.3)', filter: `blur(${12 * BLUR}px)` }, { transform: 'scale(1)', filter: 'blur(0px)' }], { duration: T(1900), easing: EIO, fill: 'forwards' });
   shells.forEach(el => { clearAnims(el); el.animate([{ transform: 'translateY(70vh) rotate(5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T(1500), delay: T(450), easing: EO, fill: 'forwards' }); });
+  // the card is the letter's own box; the page covers it (or fits inside it on tall phone screens)
+  const pageA = W / H, cardA = Rc.width / Rc.height, cover = pageA / cardA > .8 && pageA / cardA < 1.25;
+  const kk = cover ? Math.max(Rc.width / W, Rc.height / H) : Math.min(Rc.width / W, Rc.height / H);
+  const cx = Math.max(0, (W - Rc.width / kk) / 2), cy = Math.max(0, (H - Rc.height / kk) / 2);
+  const mdx = Rc.left + Rc.width / 2 - W / 2, mdy = Rc.top + Rc.height / 2 - H / 2;
+  const letter = $('.letter');
+  letter.classList.add('closing');                 // the letter becomes a plain lavender card, waiting underneath
   last.style.zIndex = 2;
-  const zoomL = parseFloat(last.querySelector('.content').style.zoom) || 1;
-  const anims = [];
-  // the page's edges close in to the card's shape
-  anims.push(last.animate([
-    { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-    { clipPath: `inset(${Rc.top}px ${W - Rc.left - Rc.width}px ${H - Rc.top - Rc.height}px ${Rc.left}px round 3px)` }
-  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
-  // the lavender turns into card paper, with the card's border
-  const paper = document.createElement('div'); paper.className = 'morph-paper'; paper.innerHTML = '<i></i>'; last.appendChild(paper);
-  anims.push(paper.animate([{ opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .7 }, { opacity: 1 }], { duration: MORPH, easing: 'ease', fill: 'forwards' }));
-  const pf = paper.querySelector('i');
-  anims.push(pf.animate([
-    { top: '24px', right: '24px', bottom: '24px', left: '24px' },
-    { top: (Rc.top + Rc.height * .045) + 'px', right: (W - Rc.left - Rc.width + Rc.width * .045) + 'px', bottom: (H - Rc.top - Rc.height + Rc.height * .045) + 'px', left: (Rc.left + Rc.width * .045) + 'px' }
-  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
-  // "Mario & Cristine" glides into its place on the card
-  const nm = last.querySelector('.close-names'), ln = mover.querySelector('.l-names');
-  const rng = document.createRange(); rng.selectNodeContents(nm);
-  const tb = rng.getBoundingClientRect(), eb = nm.getBoundingClientRect(), lb = ln.getBoundingClientRect();
-  nm.style.transformOrigin = `${(tb.left + tb.width / 2 - eb.left) / zoomL}px ${(tb.top + tb.height / 2 - eb.top) / zoomL}px`;
-  const nsc = parseFloat(getComputedStyle(ln).fontSize) / (parseFloat(getComputedStyle(nm).fontSize) * zoomL);
-  const ndx = (lb.left + lb.width / 2 - (tb.left + tb.width / 2)) / zoomL, ndy = (lb.top + lb.height / 2 - (tb.top + tb.height / 2)) / zoomL;
-  anims.push(nm.animate([
-    { transform: 'translate(0px,0px) scale(1)', color: '#f2f1eb' },
-    { transform: `translate(${ndx}px,${ndy}px) scale(${nsc})`, color: '#422244' }
-  ], { duration: MORPH, easing: EIO, fill: 'forwards' }));
-  // the photo and the other lines drift toward the card and melt away
-  const ccx = Rc.left + Rc.width / 2, ccy = Rc.top + Rc.height / 2;
-  last.querySelectorAll('.close-photo, .with, .close-note, .close-text .pill-wrap').forEach(el => {
-    const r = el.getBoundingClientRect();
-    const tx = (ccx - (r.left + r.width / 2)) * .5 / zoomL, ty = (ccy - (r.top + r.height / 2)) * .5 / zoomL;
-    anims.push(el.animate([
-      { transform: 'translate(0px,0px) scale(1)', opacity: 1, filter: 'blur(0px)' },
-      { transform: `translate(${tx}px,${ty}px) scale(.5)`, opacity: 0, filter: 'blur(5px)' }
-    ], { duration: T(850), easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
-  });
-  await Promise.all(anims.map(a => a.finished.catch(() => {})));
+  await last.animate([
+    { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px round 0px)' },
+    { transform: `translate(${mdx}px,${mdy}px) scale(${kk})`, clipPath: `inset(${cy}px ${cx}px ${cy}px ${cx}px round ${3 / kk}px)` }
+  ], { duration: SHRINK, easing: EIO, fill: 'forwards' }).finished;
 
-  /* 2 · the card's own details (sprig, date, border) appear as the page hands over to the real card */
-  await last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(650), easing: 'ease', fill: 'forwards' }).finished;
-  last.getAnimations().forEach(a => a.cancel()); anims.forEach(a => a.cancel());
-  paper.remove(); nm.style.transformOrigin = '';
+  /* 2 · that very card is handed to the envelope: an exact copy of the page drops into the letter's place */
+  const snap = last.cloneNode(true);
+  snap.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  snap.classList.remove('in', 'active', 'morph'); snap.classList.add('snapshot');
+  snap.setAttribute('aria-hidden', 'true');
+  snap.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;visibility:visible;z-index:3;transform-origin:0 0;` +
+    `transform:translate(${(Rc.width - W * kk) / 2}px,${(Rc.height - H * kk) / 2}px) scale(${kk});pointer-events:none`;
+  letter.appendChild(snap);
+  last.getAnimations().forEach(a => a.cancel());
   last.style.visibility = 'hidden'; last.classList.remove('in', 'active'); last.style.zIndex = '';
   stageEl.style.zIndex = ''; stageEl.style.background = '';
-  await wait(T(200));
+  letter.animate([{ boxShadow: '0 0 0 rgba(66,34,68,0)' }, { boxShadow: '0 1px 2px rgba(0,0,0,.06),0 16px 30px -14px rgba(66,34,68,.35)' }], { duration: T(500), easing: 'ease' });
+  await wait(T(350));
 
   /* 3 · the card slides back down into the envelope */
   mover.style.zIndex = '';
@@ -1440,6 +1427,8 @@ async function closeEnvelope() {
   await flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(90deg)' }], { duration: T(560), easing: 'cubic-bezier(.45,0,.85,.55)', fill: 'forwards' }).finished;
   flap.classList.remove('open'); $('#shFlap').style.zIndex = '';
   await flap.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: T(640), easing: 'cubic-bezier(.15,.45,.35,1)', fill: 'forwards' }).finished;
+  snap.remove(); letter.classList.remove('closing');     // hidden inside the envelope: back to the invitation card
+  ['left', 'right', 'width', 'top', 'height'].forEach(k => mover.style[k] = '');
 
   /* 5 · the wax seal stamps back on */
   clearAnims(sealIn);
