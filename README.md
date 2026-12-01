@@ -2,7 +2,7 @@
 
 Cinematic wedding invitation — **Saturday, December 26, 2026 · 1:30 PM**
 
-**Open the invitation:** https://tenrenti01.github.io/mario-and-cristine/
+**Open the invitation:** https://marioandcristinewedding.online
 
 - Ceremony: San Vicente Ferrer Parish Church
 - Reception: Sen. Edgardo J. Angara Convention Center
