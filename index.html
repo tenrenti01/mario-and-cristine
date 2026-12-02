@@ -1383,7 +1383,7 @@ const sfx = (() => {
     if (!c || VIDEO) return null;
     if (built === c) return c;
     built = c;
-    out = c.createGain(); out.gain.value = 1;
+    out = c.createGain(); out.gain.value = .25;   // master volume for all effects (1/4 of the first version)
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 3;
     out.connect(comp).connect(c.destination);
     // a small soft room so the chimes ring out gently
