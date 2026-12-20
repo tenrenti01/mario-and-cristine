@@ -314,6 +314,14 @@ html[data-style=golden] h1{font-size:36px}
   .tabs{position:absolute;top:calc(18px + env(safe-area-inset-top));right:24px;margin:0;width:300px;z-index:5}
   header{padding-top:calc(26px + env(safe-area-inset-top))}
 }
+/* big screens: everything grows so the page is not lost in empty space */
+@media (min-width:900px) and (min-height:900px){
+  h1{font-size:68px}html[data-style=golden] h1{font-size:46px}
+  .date{font-size:19px}.kick{font-size:15px;margin-top:12px}
+  html[data-view=share] .memories{max-height:min(52vh,600px)}
+  html[data-view=share] main{max-width:560px}
+}
+@media (min-width:1600px) and (min-height:1100px){h1{font-size:80px}html[data-style=golden] h1{font-size:54px}html[data-view=share] main{max-width:600px}}
 .thx{flex:none;margin:12px 0 0;max-width:min(100%,560px);text-wrap:balance;text-align:center;font-size:17px;font-style:italic;line-height:1.4;color:var(--lead);position:relative;z-index:1}
 html[data-style=plum] .thx{color:var(--kick)}
 .credit{flex:none;width:100%;margin:14px 0 0;text-align:center;font-size:13px;letter-spacing:.04em;color:var(--foot);position:relative;z-index:1}
@@ -640,7 +648,7 @@ const pins = PIN_IMGS.map((src, i) => {
 });
 function home(p) {                                         // where each print hovers around
   const H = STAGE_H;
-  if (!gallery) return { x: W * [.13, .315, .5, .685, .87][p.i], y: H * [.42, .6, .44, .62, .4][p.i], k: Math.min(WIDE ? 1.12 : 1.1, H * .6 / p.h) };
+  if (!gallery) return { x: W * [.13, .315, .5, .685, .87][p.i], y: H * [.42, .6, .44, .62, .4][p.i], k: Math.min(WIDE ? 1.75 : 1.1, H * (WIDE ? .52 : .6) / p.h) };
   return { x: W * [.11, .305, .5, .695, .89][p.i], y: H * (WIDE ? [.3, .22, .33, .2, .28] : [.3, .21, .34, .2, .27])[p.i], k: 1 };
 }
 const AX = WIDE ? 54 : 30, AY = WIDE ? 32 : 24, FOCUS = WIDE ? 1.6 : 1.85;
@@ -665,7 +673,7 @@ function frame(now) {
     let s = p.hk * (1 + .09 * depth), r = p.r0 + (CALM ? 0 : 6 * Math.sin(p.f[5] * t + p.p[5]));
     const f = sp(p);
     if (F > 0 && f === 0) { x += Math.sign(x - W / 2 || 1) * 24 * F; s *= 1 - .08 * F; }   // the others make room
-    if (f > 0) { const fk = Math.min(FOCUS, (H - 14) / p.h); x += (W / 2 - x) * f; y += (H / 2 - y) * f; s += (fk - s) * f; r *= 1 - .85 * f; }
+    if (f > 0) { const fk = Math.min(Math.max(FOCUS, p.hk * 1.4), (H - 14) / p.h); x += (W / 2 - x) * f; y += (H / 2 - y) * f; s += (fk - s) * f; r *= 1 - .85 * f; }
     const a = Math.min(1, Math.max(0, (now - p.born) / 1400)), e = 1 - Math.pow(1 - a, 3);   // gliding in on first load
     y += 44 * (1 - e); s *= .78 + .22 * e;
     const bx = p.w * s / 2 + 6, by = p.h * s / 2 + 2;                        // always stay on screen
