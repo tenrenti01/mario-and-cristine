@@ -28,6 +28,7 @@
   }
   document.documentElement.setAttribute('data-style', S[i]);
   document.documentElement.setAttribute('data-view', location.hash === '#gallery' ? 'gallery' : 'share');   // the Share tab never scrolls
+  document.documentElement.classList.add('g-fit');   // the Gallery fits one screen until guest photos arrive
   document.getElementById('tc').setAttribute('content', C[i]);
 })();
 </script>
@@ -190,11 +191,11 @@ html[data-style=golden] .g-title{font:500 34px/1.15 var(--serif);text-transform:
 .gi .pv{position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:rgba(40,20,40,.72);display:grid;place-items:center}
 .gi .pv svg{width:11px;height:11px;fill:#fff}
 html[data-style=plum] .gi,html[data-style=plum] .gc{box-shadow:0 2px 4px rgba(0,0,0,.3),0 24px 38px -16px rgba(0,0,0,.8)}
-.g-load{display:flex;gap:9px;justify-content:center;padding:30px 0 10px}
+.g-load{display:flex;gap:9px;justify-content:center;padding:30px 0 10px;transition:opacity .4s}
 .g-load i{width:7px;height:7px;border-radius:50%;background:var(--bar2);animation:dot 1.3s ease-in-out infinite}
 .g-load i:nth-child(2){animation-delay:.18s}.g-load i:nth-child(3){animation-delay:.36s}
 @keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.75)}40%{opacity:1;transform:none}}
-.g-empty{text-align:center;padding:6px 0 10px;color:var(--lead)}
+.g-empty{text-align:center;padding:6px 0 10px;color:var(--lead);transition:opacity 1s var(--eo)}
 html[data-style=plum] .g-empty{color:var(--kick)}
 .g-empty p{margin:0;font-size:20px;font-style:italic;line-height:1.4}
 .g-empty .btn{max-width:290px;margin:18px auto 0}
@@ -325,12 +326,40 @@ html[data-style=golden] h1{font-size:36px}
 @media (min-width:1600px) and (min-height:1100px){h1{font-size:80px}html[data-style=golden] h1{font-size:54px}html[data-view=share] main{max-width:600px}}
 .thx{flex:none;margin:12px 0 0;max-width:min(100%,560px);text-wrap:balance;text-align:center;font-size:17px;font-style:italic;line-height:1.4;color:var(--lead);position:relative;z-index:1}
 html[data-style=plum] .thx{color:var(--kick)}
-.credit{flex:none;width:100%;margin:14px 0 0;text-align:center;font-size:13px;letter-spacing:.04em;color:var(--foot);position:relative;z-index:1}
-.credit a{display:inline-flex;align-items:center;gap:5px;margin-left:3px;color:inherit;font-weight:600;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+.credit{flex:none;width:100%;margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;font-size:13px;letter-spacing:.04em;color:var(--foot);position:relative;z-index:1;opacity:.5;transition:opacity .6s var(--eo)}
+.credit:hover,.credit:focus-within{opacity:.85}
+.credit a{display:inline-flex;align-items:center;gap:5px;margin-left:3px;color:inherit;font-weight:500;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
 .credit a:hover{border-bottom-color:currentColor}
 .credit svg{width:15px;height:15px;flex:none}
+.credit img{width:16px;height:16px;flex:none;display:block;border-radius:50%;margin-right:1px}
 html[data-view=share] .credit{padding-top:6px}
-html[data-view=gallery] .credit{margin-top:18px}
+html[data-view=gallery] .credit{margin-top:auto;padding-top:22px}
+html[data-view=gallery] body{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* the Gallery before any guest photo: one screen, no scrolling; the couple's photos take whatever height is left */
+html[data-view=gallery].g-fit body{min-height:100vh;min-height:100dvh}
+html[data-view=gallery].g-fit #galleryView{flex:1 1 auto;min-height:0;justify-content:center}
+html[data-view=gallery].g-fit .g-couple{flex:1 1 0;min-height:250px;max-height:125vw;grid-template-rows:minmax(0,2.3fr) minmax(0,1fr)}
+html[data-view=gallery].g-fit .gc{aspect-ratio:auto}
+html.g-fit .g-empty[hidden]{display:block!important;visibility:hidden;opacity:0}
+html.g-fit .g-load{height:0;padding:0;overflow:visible;transform:translateY(64px)}
+html.g-fit .g-load[hidden]{display:flex!important;opacity:0}
+@media (min-width:700px){html[data-view=gallery].g-fit .g-couple{min-height:330px;max-height:95vw;grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}}
+@media (min-width:1200px){html[data-view=gallery].g-fit .g-couple{min-height:250px;max-height:44vw;grid-template-rows:repeat(2,minmax(0,1fr))}}
+/* shorter screens (most phones, small laptops): tighter spacing so it still fits */
+@media (max-height:820px){
+  html[data-view=gallery].g-fit .g-head{margin:0 0 12px}html[data-view=gallery].g-fit .g-orn{height:18px;margin-bottom:2px}
+  html[data-view=gallery].g-fit .g-title{font-size:40px}html[data-style=golden].g-fit .g-title{font-size:26px}
+  html[data-view=gallery].g-fit .g-sub{margin-top:4px;font-size:12px}html[data-view=gallery].g-fit .g-stats{margin-top:2px;font-size:15.5px}
+  html[data-view=gallery].g-fit .g-div{margin:16px auto 10px}html[data-view=gallery].g-fit .g-empty{padding:0}html[data-view=gallery].g-fit .g-empty p{font-size:17px}
+  html[data-view=gallery].g-fit .g-empty .btn{height:50px;margin-top:10px;font-size:18px}html[data-view=gallery].g-fit .g-empty .btn svg{width:22px;height:22px}
+  html[data-view=gallery].g-fit .g-foot{display:none}html[data-view=gallery].g-fit .credit{padding-top:14px}
+  html[data-view=gallery].g-fit .g-couple{min-height:175px}html.g-fit .g-load{transform:translateY(46px)}
+}
+@media (min-width:700px) and (max-height:820px){   /* the couple's photos as one wide band */
+  html[data-view=gallery].g-fit .g-couple{grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+  html[data-view=gallery].g-fit .gc:nth-child(1){grid-column:1/7;grid-row:1/3}html[data-view=gallery].g-fit .gc:nth-child(2){grid-column:7/10;grid-row:1}html[data-view=gallery].g-fit .gc:nth-child(3){grid-column:10/13;grid-row:1}
+  html[data-view=gallery].g-fit .gc:nth-child(4){grid-column:7/10;grid-row:2}html[data-view=gallery].g-fit .gc:nth-child(5){grid-column:10/13;grid-row:2}
+}
 html[data-view=gallery] .kick{display:none}
 /* shorter screens: the extras step aside so the upload button always shows */
 @media (max-height:730px){
@@ -422,7 +451,7 @@ footer svg{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentCo
   <p class="g-foot">New photos appear here as guests share them.</p>
 </div>
 
-<p class="credit">Designed by <a href="https://www.facebook.com/LikhaDigitalAsia" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3V11H8.7v2.4h2.1v6.1z" fill="#fff"/></svg>Likha Digital Asia</a></p>
+<p class="credit">Designed by <a href="https://www.facebook.com/LikhaDigitalAsia" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path d="M13.4 19.5v-6.1h2.1l.3-2.4h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3V11H8.7v2.4h2.1v6.1z" fill="#fff"/></svg><img src="data:image/webp;base64,UklGRnQFAABXRUJQVlA4IGgFAAAwHQCdASqAAIAAPkkkj0UioiETikzMKASEoKHphaQr/Aalp3T5APljtD+C2vczHZLkK/wHsc7zzrHfz/0Afrp+3Pu7f571Z/rN7BP9Q/2fWfegB+1XpqftV8Lf9w/0P7Ve1rTIdriOVej3y7l39X4iNMlMv8k/1b6NxJZI+kEhFkBibTnnNEFuFFWvivzHZrQ+XPwLQaUG1sGt3o6UFZcbJ8/E1QEGCo/We7/FdQaoPmirZi5T/H2JbMY3ZCxdiipmTUH/H/54WC9I81vsEkkk9774IsbHY9soo3cx+kdvRzCFJOUHrOF/ng+KhY+kEhFhAADN/cV3tMel/7kH+9Tf6Z/wt++QABV+hsRcuNxr8DPQU7lSJNKqPdC0Fu+G0jpvu/37ERqv7XNK9cBk90BYJ58n8xB90R6lubOu10U19rp6PF6EBCjc2lINFzNDLeD+Xmn/Ub3xLOomgUUBlChNrO4P4howW4AjjCIy74iaBQIfR5ASC6a87FRM5nJ6duceabBucMjMukUp/fs0P1ktzR1vWQqJ6wTbXT8jRqJNXi3KzdwBNEqcqTgvDGMx2geztDGNa/iCi3yZH+yTNCzJMu2Zqfy4tobd500nxRJ/CIXVJMtli/Tb8HjUecR5Su0TRNvCuF6jmaAO7BnmkjF9sJ/zM4LckTSiGCq6dX7GxBAn10MluTRuEP45BosrkXEOL/kwl9GvNZvjDvTAbw/V/aI48a9no7Vwtph7+2V4dTliqtKFH4vRxX4uo/x3gOU0P7FFmYExIq7ZNewhpPRcG4YiQBWS3uQ8/DBUnVD0YgBmFBS/+3uyjkEDH9trqRnngzfuMk0VjpDdk698qOcaX08ngfdTS/aumPevmWBXsom2UlyB08+gmDyMFfkFjKbgsAQNf5Sm3Mh/WiIp+Rl6fYJw/dOrhk/aMI77t6sa5X9HmdhwOreEh767kGYoh86fPahQoVk0guBG1CY7r7S0ks7cvJd+B7P3H35tO/8p9R9lM91TpsaNUoc0prFZ4AqNakm20+ctSEcvxKA/HhJihX9HlJSa7aQ1WBJEvYatww8OAWYaye1GHk9DM3M6wLBd2hXadWV1dkSl2le5EPAUDEr3hUE/NHq+KLFG2eRyHHt5esg2gPX+A43eO026hfqXtIDjBIqv8e+5XzPwz7JMwcIJauVRc2dX28z9FSHOAsLuQAGhSgzVlkjNdNPI8umDC5vNWfYfVBYw623r28bX9NyHF/3bTeu329+mnc8AqsAPTeRb5gXkmzEieHaMdcJLGPMpiDcvmZ+RBblT6J74l9qsumO6EachyNYeeCmTzFuixK1WRCeM+NxeQnIbpfERPVK96cPfwtX6/AXNIiJvIDhfF8k1XguxThruRFnEhJG7IpsOWJuuJ95Jr/prNg5klb+MJ8lo39OU7ggKocZyWo1URZ5fRWreiLnwDZWDli5EmzXm/i7y5/FW1r+WB+so/HuFejsweOA+PbvIpFcrXB8QwpXKrUMsCT5Mict6aCgRMXeQ0aZvsabuxayfOWRY5pONU/ZjtabkZecDeqCKZ8n18PEpQk1n/TBBZjueJajUZHCHBESH3SWXpCjKDlGLRfx4+U+8Ug8jwIxYBbCNoISzIySLN5TsCwMZxaVpoKNNvNdAyMPKfB7kGv9WQDIVgh0N08xPO8ZDudMitBR84/Fh/UMNoFZ1Rftjm0TZQoYSoASw7ncoxCd6ABUEfpKUGc98YC1yvjc+mYqvpwRhnAGI6IVFcYJ4yR3KkjrOxY8LbCjdawKd5Nv1WhDUXscEh4gY6JGd95H+dQvE17LJC1Z6h0Q9u9l9TlkvYkh5uKtd5P/ZgAAA" alt="" width="16" height="16">Likha Digital Asia</a></p>
 
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="sumTitle" hidden>
   <div class="pop-bg"></div>
@@ -833,6 +862,7 @@ async function gLoad() {
   G.busy = false;
   $('gLoad').hidden = !G.more;
   $('gEmpty').hidden = G.items.length > 0 || G.more;
+  document.documentElement.classList.toggle('g-fit', !G.items.length);
   if (G.more && $('gLoad').getBoundingClientRect().top < innerHeight + 900) gLoad();   // keep filling the screen
 }
 async function gRefresh() {                                // photos shared since this visit began pop in near the top of a random column
@@ -849,7 +879,7 @@ async function gRefresh() {                                // photos shared sinc
       G.ids.add(x.id); await gMake(x); G.items.unshift(x); place(x, true, true);
       if (reveal) reveal.observe(x.el); else x.el.classList.add('in');
     }
-    if (G.items.length) $('gEmpty').hidden = true;
+    if (G.items.length) { $('gEmpty').hidden = true; document.documentElement.classList.remove('g-fit'); }
   } catch (e) {}
 }
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && view === 'gallery' && G.started) gLoad(); }, { rootMargin: '900px 0px' }).observe($('gLoad'));
