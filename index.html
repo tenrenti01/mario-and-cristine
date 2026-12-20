@@ -300,8 +300,9 @@ ul.files{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
 /* ---- the Share tab is one screen: no scrolling; the photos take whatever height is left ---- */
 html[data-view=share],html[data-view=share] body{height:100%;overflow:hidden}
 html[data-view=share] body{height:100vh;height:100dvh;min-height:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-html[data-view=share] #shareView{flex:1 1 auto;min-height:0;justify-content:center}
-html[data-view=share] .memories{flex:1 1 auto;height:auto;min-height:110px;max-height:360px;margin:0}
+html[data-view=share] #shareView{flex:0 1 auto;min-height:0;justify-content:center}
+html[data-view=share] header,html[data-view=share] .credit{margin-top:auto}
+html[data-view=share] .memories{flex:0 1 360px;height:auto;min-height:110px;max-height:none;margin:0}
 html[data-view=share] main{flex:none}
 html[data-view=share] .cover{display:none}
 html[data-view=share] .memories{margin:6px 0 10px}
@@ -318,7 +319,7 @@ html[data-style=golden] h1{font-size:36px}
 @media (min-width:900px) and (min-height:900px){
   h1{font-size:68px}html[data-style=golden] h1{font-size:46px}
   .date{font-size:19px}.kick{font-size:15px;margin-top:12px}
-  html[data-view=share] .memories{max-height:min(52vh,600px)}
+  html[data-view=share] .memories{flex-basis:min(52vh,600px)}
   html[data-view=share] main{max-width:560px}
 }
 @media (min-width:1600px) and (min-height:1100px){h1{font-size:80px}html[data-style=golden] h1{font-size:54px}html[data-view=share] main{max-width:600px}}
@@ -328,7 +329,7 @@ html[data-style=plum] .thx{color:var(--kick)}
 .credit a{display:inline-flex;align-items:center;gap:5px;margin-left:3px;color:inherit;font-weight:600;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
 .credit a:hover{border-bottom-color:currentColor}
 .credit svg{width:15px;height:15px;flex:none}
-html[data-view=share] .credit{margin-top:6px}
+html[data-view=share] .credit{padding-top:6px}
 html[data-view=gallery] .credit{margin-top:18px}
 html[data-view=gallery] .kick{display:none}
 /* shorter screens: the extras step aside so the upload button always shows */
@@ -648,7 +649,7 @@ const pins = PIN_IMGS.map((src, i) => {
 });
 function home(p) {                                         // where each print hovers around
   const H = STAGE_H;
-  if (!gallery) return { x: W * [.13, .315, .5, .685, .87][p.i], y: H * [.42, .6, .44, .62, .4][p.i], k: Math.min(WIDE ? 1.75 : 1.1, H * (WIDE ? .52 : .6) / p.h) };
+  if (!gallery) return { x: W * [.13, .315, .5, .685, .87][p.i], y: H * [.41, .6, .43, .62, .38][p.i], k: Math.min(WIDE ? 1.75 : 1.1, H * (WIDE ? .52 : .6) / p.h) };
   return { x: W * [.11, .305, .5, .695, .89][p.i], y: H * (WIDE ? [.3, .22, .33, .2, .28] : [.3, .21, .34, .2, .27])[p.i], k: 1 };
 }
 const AX = WIDE ? 54 : 30, AY = WIDE ? 32 : 24, FOCUS = WIDE ? 1.6 : 1.85;
