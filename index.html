@@ -88,27 +88,29 @@ html[data-style=golden] h1{font:500 40px/1.12 var(--serif);text-transform:upperc
 html[data-style=golden] .cover{display:block}
 @media (min-width:700px){.cover{height:270px}}
 
-/* ---- floating memories ---- */
-.memories{position:relative;z-index:2;width:100%;max-width:760px;height:0;transition:height 1.1s var(--eo),margin 1.1s var(--eo)}
-.memories.on{height:186px;margin-bottom:2px}
-@media (min-width:700px){.memories.on{height:268px}}
-.mem{position:absolute;left:0;top:0;padding:5px 5px 19px;background:#fff;border-radius:3px;will-change:transform;
-  box-shadow:0 2px 3px rgba(40,20,40,.12),0 18px 30px -14px rgba(40,20,40,.55);transform:translate(var(--x),var(--y)) rotate(var(--r));transition:opacity 1.2s}
-.mem.float{animation:bob var(--d) ease-in-out infinite alternate}
-.mem.gone{opacity:0}
-.mem .ph{width:var(--s);height:var(--s);border-radius:2px;background:#efe6f1 center/cover no-repeat;display:grid;place-items:center}
-.mem .ph svg{width:40%;height:40%;fill:none;stroke:#b29cc2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.mem .pv{position:absolute;right:9px;bottom:24px;width:20px;height:20px;border-radius:50%;background:rgba(40,20,40,.7);display:grid;place-items:center}
-.mem .pv svg{width:9px;height:9px;fill:#fff}
-.mem .cap{position:absolute;left:4px;right:4px;bottom:1px;height:17px;font:italic 500 12px/17px var(--serif);color:#7d6a82;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:700px){.mem{padding:6px 6px 23px}.mem .cap{height:21px;font-size:14px;line-height:21px}.mem .pv{right:11px;bottom:29px}}
-.wallnote{position:relative;z-index:2;margin:0 0 14px;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--kick);animation:rise .9s .5s var(--eo) both}
+/* ---- live gallery ---- */
+.memories{position:relative;z-index:2;width:100%;max-width:760px;height:236px;margin-bottom:2px}
+@media (min-width:700px){.memories{height:320px}}
+/* the couple's own five prints: always there, slowly swaying and trading places */
+.pin{position:absolute;left:0;top:0;z-index:1;transition:transform 3s cubic-bezier(.45,.05,.2,1)}
+.pin.up{z-index:3}
+.pc{padding:5px 5px 14px;background:#fff;border-radius:3px;transform:rotate(var(--r));will-change:transform;
+  box-shadow:0 2px 3px rgba(40,20,40,.12),0 18px 30px -14px rgba(40,20,40,.55);animation:sway var(--d) ease-in-out infinite alternate}
+@keyframes sway{0%{transform:rotate(var(--r))}100%{transform:translate(var(--dx),var(--dy)) rotate(calc(var(--r) + var(--dr)))}}
+.ph{width:var(--s);height:var(--s);border-radius:2px;background:#efe6f1 center/cover no-repeat;display:grid;place-items:center}
+.ph svg{width:40%;height:40%;fill:none;stroke:#b29cc2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* guests' photos: rise into view, drift, fade away */
+.gst{position:absolute;left:0;top:0;z-index:5;padding:6px 6px 23px;background:#fff;border-radius:3px;opacity:0;will-change:transform,opacity;
+  box-shadow:0 3px 6px rgba(40,20,40,.14),0 28px 44px -18px rgba(40,20,40,.62)}
+.gst .cap{position:absolute;left:5px;right:5px;bottom:1px;height:21px;font:500 14px/21px var(--serif);color:#4d3553;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gst .cap i{font-weight:400;color:#9b88a0;margin-right:.28em}
+.gst .pv{position:absolute;right:11px;bottom:30px;width:22px;height:22px;border-radius:50%;background:rgba(40,20,40,.7);display:grid;place-items:center}
+.gst .pv svg{width:10px;height:10px;fill:#fff}
+@media (min-width:700px){.pc{padding:6px 6px 17px}.gst{padding:7px 7px 28px}.gst .cap{height:26px;font-size:16px;line-height:26px}.gst .pv{right:13px;bottom:36px}}
+html[data-style=plum] .pc,html[data-style=plum] .gst{box-shadow:0 2px 4px rgba(0,0,0,.3),0 24px 38px -14px rgba(0,0,0,.8)}
+.wallnote{position:relative;z-index:2;margin:0 0 14px;display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--kick);animation:rise .9s .6s var(--eo) both}
 .wallnote i{width:7px;height:7px;border-radius:50%;background:var(--bar2);animation:live 2.4s ease-out infinite}
 @keyframes live{0%{box-shadow:0 0 0 0 rgba(165,139,187,.65)}100%{box-shadow:0 0 0 9px rgba(165,139,187,0)}}
-html[data-style=plum] .mem{box-shadow:0 2px 4px rgba(0,0,0,.3),0 22px 34px -14px rgba(0,0,0,.8)}
-@keyframes bob{
-  0%{transform:translate(var(--x),var(--y)) rotate(var(--r))}
-  100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(calc(var(--r) + var(--dr)))}}
 
 /* ---- cards ---- */
 main{width:100%;max-width:520px;display:grid;gap:16px;position:relative;z-index:1}
@@ -192,8 +194,8 @@ footer svg{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:currentCo
   <p class="date">December 26, 2026</p>
 </header>
 <div class="cover" role="img" aria-label="Mario and Cristine"></div>
-<section class="memories" id="mem" aria-label="Photos shared by guests"></section>
-<p class="wallnote" id="wallnote" hidden><i></i>Latest from the guests</p>
+<section class="memories" id="mem" aria-label="Live gallery of Mario and Cristine and their guests' photos"></section>
+<p class="wallnote" id="wallnote"><i></i>Live gallery</p>
 
 <main>
   <section class="card" id="start">
@@ -241,14 +243,20 @@ const API = 'https://script.google.com/macros/s/AKfycbyUVOweZBv8xJzsoTt6ip6E-Iny
 const CHUNK = 8 * 1024 * 1024;          // 8 MB pieces (Drive needs multiples of 256 KB)
 const PARALLEL = 2;                     // files uploading at the same time
 const WIDE = innerWidth >= 700;
-const CAP = WIDE ? 14 : 9;              // photos floating at the same time
-const POOL = 20;                        // newest guest photos the wall cycles through
-const BAND_H = WIDE ? 268 : 186;
+const STAGE_H = WIDE ? 320 : 236;
+const POOL = 20;                        // newest guest photos the gallery cycles through
+const LANES = WIDE ? 4 : 3;             // columns the guest photos rise in
+const SPAWN = WIDE ? 3300 : 3600;       // a new guest photo every few seconds
+const LIFE = WIDE ? 11500 : 10500;      // how long each one stays before it fades away
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PIN_IMGS = ['pin-1.jpg', 'pin-2.jpg', 'pin-3.jpg', 'pin-4.jpg', 'pin-5.jpg'];   // Mario & Cristine's own five photos
+const PIN_IDS = ['1TVQdHPCDfZpAGTScd9k8f9melRNMVXE-', '1Y37ogL290QOaVs022A6RPhUtBojGlVj7', '1St0AxavoFoPzwk44QIJUY3WGOBS5UTGr',
+  '1sOceoQ28oUyiIwGrusfAZOcY90kOX8rr', '13hvRggEjTzVvm19qcNBkqFWDtET1GFDX'];          // the same five in Drive, kept out of the guest stream
 const $ = id => document.getElementById(id);
 const guestEl = $('guest'), hint = $('hint'), filesEl = $('files'), list = $('list'), memEl = $('mem');
-let items = [], running = 0, mode = 'direct', wake = null, guest = '', floats = [];
-let pool = [], thumbs = {}, seen = new Set(), lastShown = {}, lastPoll = 0, polling = false;
+let items = [], running = 0, mode = 'direct', wake = null, guest = '';
+let pool = [], thumbs = {}, seen = new Set(), lastShown = {}, urgent = [], mine = [], mineBusy = false, onStage = new Set();
+let laneUsed = Array(LANES).fill(0), lastPoll = 0, polling = false, firstPoll = true;
 
 try { guestEl.value = localStorage.getItem('mc-guest') || ''; } catch (e) {}
 
@@ -308,7 +316,7 @@ filesEl.addEventListener('change', () => {
     it.el.querySelector('.st').addEventListener('click', () => { if (it.state === 'fail') { it.state = 'wait'; draw(it); pump(); } });
     list.appendChild(it.el); items.push(it); draw(it);
   });
-  setTimeout(() => (memEl.classList.contains('on') ? memEl : $('progress')).scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  setTimeout(() => memEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   pump();
 });
 
@@ -399,75 +407,110 @@ async function send(it) {
   draw(it);
 }
 
-/* ---------- 3 · the live wall: everyone's newest photos float above the card ---------- */
+/* ---------- 3 · the live gallery ---------- */
+/* Mario & Cristine's five prints: always on show, swaying, now and then two of them trade places */
+let gallery = false;                                       // (see slots() below)
+const start = slots();                                     // measured before the prints exist, so they appear in place without sliding
+const pins = PIN_IMGS.map((src, i) => {
+  const S = Math.round(WIDE ? rnd(98, 110) : rnd(58, 64)), el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = `<div class="pc" style="--s:${S}px;--r:${(i % 2 ? 1 : -1) * rnd(3, 9)}deg;--dx:${rnd(-8, 8)}px;--dy:${rnd(-7, 7)}px;--dr:${rnd(-3, 3)}deg;--d:${rnd(7.5, 12)}s"><div class="ph" style="background-image:url(${src})"></div></div>`;
+  const p = { el, slot: i, w: S + (WIDE ? 12 : 10), h: S + (WIDE ? 23 : 19) };
+  el.style.transform = tf(p, start[i]);
+  memEl.appendChild(el);
+  return p;
+});
+// before any guest photo arrives the five prints fan out larger in the middle; then they glide up into a row
+function slots() {
+  const W = memEl.clientWidth, w = (WIDE ? 104 : 61) + 12, h = (WIDE ? 104 : 61) + (WIDE ? 23 : 19);
+  if (!gallery) {
+    const k = WIDE ? 1.14 : 1.16, step = (W - w * k - 8) / 4, wave = [10, -10, 16, -12, 6];
+    return wave.map((d, i) => ({ cx: 4 + w * k / 2 + i * step, cy: STAGE_H / 2 + d * k, k }));
+  }
+  const step = (W - w - 8) / 4;
+  return (WIDE ? [30, 6, 38, 2, 24] : [24, 6, 30, 2, 20]).map((y, i) => ({ cx: 4 + w / 2 + i * step, cy: y + h / 2, k: 1 }));
+}
+function tf(p, q, lift = 0, k = q.k) { return `translate(${q.cx - p.w / 2}px,${q.cy - p.h / 2 + lift}px) scale(${k})`; }
+function placePins() { const s = slots(); pins.forEach(p => { p.el.style.transform = tf(p, s[p.slot]); }); }
+const settled = performance.now() + (CALM ? 0 : 2300);         // the prints finish gliding in first
+function toGallery() { if (!gallery) { gallery = true; setTimeout(placePins, Math.max(0, settled - performance.now())); } }
+if (!CALM) pins.forEach((p, i) => {
+  const q = slots()[p.slot];
+  p.el.animate([{ opacity: 0, transform: tf(p, q, 36, q.k * .8) }, { opacity: 1, transform: tf(p, q) }],
+    { duration: 1400, delay: 150 + i * 150, easing: 'cubic-bezier(.2,.85,.25,1)', fill: 'backwards' });
+});
+addEventListener('resize', placePins);
+setInterval(() => {
+  if (document.hidden || CALM) return;
+  const a = Math.floor(Math.random() * 5), b = Math.max(0, Math.min(4, a + (Math.random() < .5 ? -1 : 1) * (Math.random() < .7 ? 1 : 2)));
+  if (a === b) return;
+  const pa = pins.find(p => p.slot === a), pb = pins.find(p => p.slot === b);
+  pins.forEach(p => p.el.classList.remove('up')); pa.el.classList.add('up');   // one passes in front of the other
+  [pa.slot, pb.slot] = [b, a]; placePins();
+}, 7000);
+
+/* guests' photos: one rises into view every few seconds with "from Name", drifts, and fades away */
+function spawn(x, from) {
+  const now = Date.now(), lane = laneUsed.indexOf(Math.min(...laneUsed)); laneUsed[lane] = now;
+  const W = memEl.clientWidth, S = Math.round(WIDE ? rnd(116, 128) : rnd(76, 84)), w = S + (WIDE ? 14 : 12), h = S + (WIDE ? 35 : 29);
+  const lw = W / LANES, x0 = Math.max(2, Math.min(W - w - 2, lw * lane + (lw - w) / 2 + rnd(-lw, lw) * .12));
+  const y0 = STAGE_H - h - rnd(0, 10), rise = CALM ? 0 : rnd(WIDE ? 72 : 56, WIDE ? 104 : 78), dx = CALM ? 0 : rnd(-22, 22);
+  const r0 = rnd(-7, 7), r1 = r0 + (CALM ? 0 : rnd(-5, 5));
+  const el = document.createElement('div');
+  el.className = 'gst'; el.style.setProperty('--s', S + 'px');
+  el.innerHTML = `<div class="ph">${x.th ? '' : ICON.photo}</div>${x.v ? `<span class="pv">${ICON.play}</span>` : ''}${x.g ? `<span class="cap"><i>from</i>${esc(x.g)}</span>` : ''}`;
+  if (x.th) el.firstChild.style.backgroundImage = `url("${x.th}")`;
+  memEl.appendChild(el); onStage.add(x.id); lastShown[x.id] = now;
+  const at = (f, sc, op, blur) => ({ transform: `translate(${x0 + dx * f}px,${y0 - rise * f}px) rotate(${r0 + (r1 - r0) * f}deg) scale(${sc})`, opacity: op, filter: `blur(${blur}px)` });
+  let kf;
+  if (from && from.isConnected) {                          // my own photo lifts off its row first
+    const f = from.getBoundingClientRect(), st = memEl.getBoundingClientRect();
+    kf = [{ transform: `translate(${f.left + f.width / 2 - st.left - w / 2}px,${f.top + f.height / 2 - st.top - h / 2}px) rotate(0deg) scale(${f.width / w})`, opacity: .4, filter: 'blur(0px)', offset: 0, easing: 'cubic-bezier(.2,.85,.25,1)' },
+      { ...at(0, 1, 1, 0), offset: .14, easing: 'linear' }, { ...at(.8, 1, 1, 0), offset: .86, easing: 'ease-in' }, { ...at(1, .97, 0, 3), offset: 1 }];
+  } else {
+    kf = [{ ...at(0, .86, 0, 4), offset: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { ...at(.14, 1, 1, 0), offset: .14, easing: 'linear' },
+      { ...at(.84, 1, 1, 0), offset: .84, easing: 'ease-in' }, { ...at(1, .97, 0, 3), offset: 1 }];
+  }
+  el.animate(kf, { duration: from ? LIFE + 1500 : LIFE }).onfinish = () => { el.remove(); onStage.delete(x.id); };
+}
+function nextGuest() {
+  while (urgent.length) { const x = urgent.shift(); if (!onStage.has(x.id)) return x; }
+  return pool.filter(x => !onStage.has(x.id)).sort((a, b) => (lastShown[a.id] || 0) - (lastShown[b.id] || 0))[0];
+}
+function tick() { if (!document.hidden && !mineBusy) { const x = nextGuest(); if (x) spawn(x); } }
+setInterval(tick, SPAWN);
+async function pumpMine() {                                // my own uploads go up one after another
+  if (mineBusy) return; mineBusy = true;
+  while (mine.length) { const m = mine.shift(); spawn(m.x, m.from); await sleep(1500); }
+  mineBusy = false;
+}
+
 async function poll() {
   if (polling) return; polling = true; lastPoll = Date.now();
   try {
-    const have = Object.keys(thumbs).slice(-40).join(',');   // previews this phone already has
-    const r = await fetch(API + '?action=recent&n=' + POOL + (have ? '&have=' + encodeURIComponent(have) : ''));
+    const have = [...PIN_IDS, ...Object.keys(thumbs).slice(-40)].join(',');   // previews this phone already has
+    const r = await fetch(API + '?action=recent&n=24&have=' + encodeURIComponent(have));
     const j = await r.json();
     if (j.ok) {
-      const got = j.items.map(x => { if (x.th) thumbs[x.id] = x.th; return { id: x.id, v: x.v, g: x.g, th: thumbs[x.id] }; }).filter(x => x.th);
+      const got = j.items.filter(x => !PIN_IDS.includes(x.id))
+        .map(x => { if (x.th) thumbs[x.id] = x.th; return { id: x.id, v: x.v, g: x.g, th: thumbs[x.id] }; }).filter(x => x.th);
       const ids = new Set(got.map(x => x.id));
       pool = [...pool.filter(x => x.mine && !ids.has(x.id)), ...got].slice(0, POOL);
       const fresh = pool.filter(x => !seen.has(x.id));
       fresh.forEach(x => seen.add(x.id));
-      // oldest first, so the newest photos stay up the longest
-      fresh.slice(0, CAP).reverse().forEach((x, i) => addFloat(x, { delay: i * 170 }));
+      if (pool.length) toGallery();
+      if (firstPoll) { firstPoll = false; if (pool.length) { setTimeout(tick, 1200); setTimeout(tick, 2600); } }
+      else urgent.push(...fresh);                          // brand-new photos jump the queue
     }
   } catch (e) {}
   polling = false;
 }
-function spot(S) {
-  const W = memEl.clientWidth, w = S + 12, h = S + 26;
-  let best = null, bestD = -1;
-  for (let k = 0; k < 40; k++) {                           // the spot farthest from the photos already there
-    const x = rnd(4, Math.max(6, W - w - 4)), y = rnd(4, Math.max(6, BAND_H - h - 4));
-    const d = floats.filter(f => !f.gone).reduce((m, f) => Math.min(m, Math.hypot(f.x - x, (f.y - y) * 1.3)), 1e9);
-    if (d > bestD) { bestD = d; best = { x, y }; }
-  }
-  return best;
-}
-function addFloat(x, { delay = 0, from = null } = {}) {
-  if (!memEl.classList.contains('on')) { memEl.classList.add('on'); $('wallnote').hidden = false; }
-  const S = Math.round(WIDE ? rnd(84, 106) : rnd(56, 70));
-  const p = spot(S), r = rnd(-11, 11);
-  const el = document.createElement('div');
-  el.className = 'mem';
-  el.style.cssText = `--s:${S}px;--x:${p.x}px;--y:${p.y}px;--r:${r}deg;--dx:${rnd(-9, 9)}px;--dy:${rnd(-8, 8)}px;--dr:${rnd(-4, 4)}deg;--d:${rnd(5.5, 9.5)}s`;
-  el.innerHTML = `<div class="ph">${x.th ? '' : ICON.photo}</div>${x.v ? `<span class="pv">${ICON.play}</span>` : ''}${x.g ? `<span class="cap">${esc(x.g)}</span>` : ''}`;
-  if (x.th) el.firstChild.style.backgroundImage = `url("${x.th}")`;
-  el.dataset.id = x.id;
-  memEl.appendChild(el);
-  floats.push({ id: x.id, el, x: p.x, y: p.y, gone: false }); lastShown[x.id] = Date.now();
-  const to = { transform: `translate(${p.x}px,${p.y}px) rotate(${r}deg) scale(1)`, opacity: 1 };
-  let start;
-  if (from) {                                              // my own photo: lifts off its row and flies up
-    const f = from.getBoundingClientRect(), band = memEl.getBoundingClientRect(), W = S + 10, H = S + 24, k = f.width / W;
-    start = { transform: `translate(${f.left + f.width / 2 - band.left - W / 2}px,${f.top + f.height / 2 - band.top - H / 2}px) rotate(0deg) scale(${k})`, opacity: .3 };
-  } else start = { transform: `translate(${p.x}px,${p.y - 28}px) rotate(${r * .3}deg) scale(.55)`, opacity: 0 };
-  if (CALM) el.classList.add('float');
-  else el.animate([start, to], { duration: from ? 1200 : 1400, delay, easing: 'cubic-bezier(.2,.85,.25,1)', fill: 'backwards' }).onfinish = () => el.classList.add('float');
-  const live = floats.filter(f => !f.gone);                // too many: the oldest one fades away
-  if (live.length > CAP) {
-    const old = live[0]; old.gone = true;
-    setTimeout(() => { old.el.classList.add('gone'); setTimeout(() => old.el.remove(), 1300); }, delay + 300);
-  }
-  floats = floats.filter(f => !f.gone);
-}
-// every few seconds one photo makes way for another from the newest 20, so the whole set gets its turn
-setInterval(() => {
-  if (document.hidden || CALM) return;
-  const up = new Set(floats.map(f => f.id));
-  const next = pool.filter(x => !up.has(x.id)).sort((a, b) => (lastShown[a.id] || 0) - (lastShown[b.id] || 0))[0];
-  if (next) addFloat(next);
-}, 6500);
 poll();
 setTimeout(poll, 15000);                                   // a second look fills in previews Drive was still making
 setInterval(() => { if (!document.hidden) poll(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastPoll > 30000) poll(); });
 
-/* my own uploads join the wall the moment they finish */
+/* my own uploads join the gallery the moment they finish */
 function thumbFor(it) {
   if (!isVideo(it.file)) return Promise.resolve(it.noThumb ? null : it.src);
   return new Promise(res => {                              // grab a still from the video
@@ -485,10 +528,9 @@ function thumbFor(it) {
 }
 async function floatUp(it) {
   const url = await thumbFor(it);
-  if (!memEl.classList.contains('on')) { memEl.classList.add('on'); $('wallnote').hidden = false; await sleep(450); }
   const x = { id: it.id || 'mine-' + Math.random().toString(36).slice(2), v: isVideo(it.file), g: shortName(guest), th: url, mine: true };
   if (url) { if (it.id) thumbs[it.id] = url; pool = [x, ...pool.filter(p => p.id !== x.id)].slice(0, POOL); }
-  addFloat(x, { from: it.el.querySelector('.th') });
+  toGallery(); mine.push({ x, from: it.el.querySelector('.th') }); pumpMine();
 }
 
 /* ---------- 4 · what the guest sees ---------- */
@@ -527,7 +569,7 @@ function summary() {
     $('thanksText').textContent = `${parts} ${all > 1 ? 'are' : 'is'} now in Mario & Cristine's album.`;
     setTimeout(() => {
       $('progress').hidden = true; $('thanks').hidden = false;
-      (memEl.classList.contains('on') ? memEl : $('thanks')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      memEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 1500);
   }
   if (busy) thanksShown = false;
