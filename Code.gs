@@ -13,10 +13,15 @@ const SITE = 'https://uploads.marioandcristinewedding.online';
 const MAX_BYTES = 10 * 1024 * 1024 * 1024;                  // 10 GB per file
 const MEDIA_EXT = /\.(jpe?g|png|gif|webp|heic|heif|dng|tiff?|bmp|mov|mp4|m4v|3gp|3g2|avi|mkv|webm|hevc|mts|m2ts)$/i;
 const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
+// Mario & Cristine's own five photos: shown separately in the gallery, never as a guest's photo
+const COUPLE = ['1TVQdHPCDfZpAGTScd9k8f9melRNMVXE-', '1Y37ogL290QOaVs022A6RPhUtBojGlVj7', '1St0AxavoFoPzwk44QIJUY3WGOBS5UTGr',
+  '1sOceoQ28oUyiIwGrusfAZOcY90kOX8rr', '13hvRggEjTzVvm19qcNBkqFWDtET1GFDX'];
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'recent') return out(recent(Number(p.n) || 18, p.have));
+  if (p.action === 'gallery') return out(gallery(Number(p.page) || 0, Number(p.size) || 12));
+  if (p.action === 'photo') return out(photo(String(p.id || '')));
   return out({ ok: true, service: 'Mario & Cristine photo uploads' });
 }
 
@@ -147,6 +152,59 @@ function recent(n, have) {
   }
   return { ok: true, items: list.filter(f => skip[f.id] || got['t2:' + f.id])
     .map(f => skip[f.id] ? { id: f.id, v: f.v, g: f.g } : { id: f.id, v: f.v, g: f.g, th: got['t2:' + f.id] }) };
+}
+
+/* The Gallery tab: every guest photo & video, newest first, a page at a time, as ~520 px previews.
+   Also says how many photos and how many guests there are. */
+function gallery(page, size) {
+  page = Math.max(0, page); size = Math.max(4, Math.min(24, size));
+  const token = ScriptApp.getOAuthToken(), q = "appProperties has { key='mcw' and value='1' } and trashed = false";
+  let files = [], next = '';
+  do {
+    const res = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) +
+      '&orderBy=createdTime%20desc&pageSize=1000&fields=nextPageToken,files(id,mimeType,description,thumbnailLink)' + (next ? '&pageToken=' + next : ''), {
+      headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return { ok: false, error: 'Could not list photos (' + res.getResponseCode() + ')' };
+    const j = JSON.parse(res.getContentText());
+    files = files.concat(j.files || []); next = j.nextPageToken || '';
+  } while (next && files.length < 6000);
+  files = files.filter(f => COUPLE.indexOf(f.id) < 0);
+  const people = {};
+  files.forEach(f => { const n = ((f.description || '').match(/^Shared by (.+?) via /) || [])[1]; if (n) people[n.toLowerCase()] = 1; });
+  const slice = files.slice(page * size, page * size + size);
+  const cache = CacheService.getScriptCache(), got = slice.length ? cache.getAll(slice.map(f => 'g:' + f.id)) : {};
+  const need = slice.filter(f => f.thumbnailLink && !got['g:' + f.id]);
+  if (need.length) {
+    const put = {};
+    UrlFetchApp.fetchAll(need.map(f => ({ url: f.thumbnailLink.replace(/=s\d+$/, '') + '=s520', headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true })))
+      .forEach((r, i) => {
+        if (r.getResponseCode() !== 200) return;
+        const b = r.getBlob(), th = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes());
+        got['g:' + need[i].id] = th; if (th.length < 99000) put['g:' + need[i].id] = th;
+      });
+    if (Object.keys(put).length) cache.putAll(put, 21600);
+  }
+  return { ok: true, total: files.length, guests: Object.keys(people).length, more: (page + 1) * size < files.length,
+    items: slice.filter(f => got['g:' + f.id]).map(f => ({ id: f.id, v: /^video\//.test(f.mimeType),
+      g: shortName(((f.description || '').match(/^Shared by (.+?) via /) || [])[1]), th: got['g:' + f.id] })) };
+}
+
+/* The large view of one photo. Only files that guests shared through the page can be opened this way. */
+function photo(id) {
+  if (!/^[\w-]{20,80}$/.test(id)) return { ok: false, error: 'Not available' };
+  const cache = CacheService.getScriptCache(), hit = cache.get('L:' + id);
+  if (hit) return { ok: true, src: hit };
+  const token = ScriptApp.getOAuthToken();
+  const m = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=appProperties,thumbnailLink,trashed', {
+    headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  if (m.getResponseCode() !== 200) return { ok: false, error: 'Not available' };
+  const f = JSON.parse(m.getContentText());
+  if (f.trashed || !f.appProperties || f.appProperties.mcw !== '1' || !f.thumbnailLink) return { ok: false, error: 'Not available' };
+  const r = UrlFetchApp.fetch(f.thumbnailLink.replace(/=s\d+$/, '') + '=s1280', { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'Not available' };
+  const b = r.getBlob(), src = 'data:' + (b.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(b.getBytes());
+  if (src.length < 99000) cache.put('L:' + id, src, 21600);
+  return { ok: true, src: src };
 }
 
 /* The name on the polaroid: first name, or "Tita Mila" / "Kuya Jun" when it starts with a title */
