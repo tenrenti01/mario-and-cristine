@@ -20,7 +20,7 @@ const COUPLE = ['1TVQdHPCDfZpAGTScd9k8f9melRNMVXE-', '1Y37ogL290QOaVs022A6RPhUtB
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'recent') return out(recent(Number(p.n) || 18, p.have));
-  if (p.action === 'gallery') return out(gallery(Number(p.page) || 0, Number(p.size) || 12));
+  if (p.action === 'gallery') return out(gallery(Number(p.page) || 0, Number(p.size) || 12, String(p.seed || '')));
   if (p.action === 'photo') return out(photo(String(p.id || '')));
   return out({ ok: true, service: 'Mario & Cristine photo uploads' });
 }
@@ -154,9 +154,10 @@ function recent(n, have) {
     .map(f => skip[f.id] ? { id: f.id, v: f.v, g: f.g } : { id: f.id, v: f.v, g: f.g, th: got['t2:' + f.id] }) };
 }
 
-/* The Gallery tab: every guest photo & video, newest first, a page at a time, as ~520 px previews.
-   Also says how many photos and how many guests there are. */
-function gallery(page, size) {
+/* The Gallery tab: every guest photo & video, a page at a time, as ~520 px previews.
+   With a seed (one per visit) the photos come in a random order that stays the same for that visit;
+   without one, newest first. Also says how many photos and how many guests there are. */
+function gallery(page, size, seed) {
   page = Math.max(0, page); size = Math.max(4, Math.min(24, size));
   const token = ScriptApp.getOAuthToken(), q = "appProperties has { key='mcw' and value='1' } and trashed = false";
   let files = [], next = '';
@@ -169,6 +170,11 @@ function gallery(page, size) {
     files = files.concat(j.files || []); next = j.nextPageToken || '';
   } while (next && files.length < 6000);
   files = files.filter(f => COUPLE.indexOf(f.id) < 0);
+  if (seed) {                                                // every photo gets its own lucky number for this visit
+    const key = {};
+    files.forEach(f => { key[f.id] = mix(f.id + ':' + seed); });
+    files.sort((a, b) => key[a.id] - key[b.id]);
+  }
   const people = {};
   files.forEach(f => { const n = ((f.description || '').match(/^Shared by (.+?) via /) || [])[1]; if (n) people[n.toLowerCase()] = 1; });
   const slice = files.slice(page * size, page * size + size);
@@ -187,6 +193,13 @@ function gallery(page, size) {
   return { ok: true, total: files.length, guests: Object.keys(people).length, more: (page + 1) * size < files.length,
     items: slice.filter(f => got['g:' + f.id]).map(f => ({ id: f.id, v: /^video\//.test(f.mimeType),
       g: shortName(((f.description || '').match(/^Shared by (.+?) via /) || [])[1]), th: got['g:' + f.id] })) };
+}
+
+function mix(s) {                                            // a quick, even spread of numbers from any text
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+  return h >>> 0;
 }
 
 /* The large view of one photo. Only files that guests shared through the page can be opened this way. */
