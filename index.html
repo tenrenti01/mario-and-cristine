@@ -326,13 +326,12 @@ html[data-style=golden] h1{font-size:36px}
 @media (min-width:1600px) and (min-height:1100px){h1{font-size:80px}html[data-style=golden] h1{font-size:54px}html[data-view=share] main{max-width:600px}}
 .thx{flex:none;margin:12px 0 0;max-width:min(100%,560px);text-wrap:balance;text-align:center;font-size:17px;font-style:italic;line-height:1.4;color:var(--lead);position:relative;z-index:1}
 html[data-style=plum] .thx{color:var(--kick)}
-.credit{flex:none;width:100%;margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;font-size:13px;letter-spacing:.04em;color:var(--foot);position:relative;z-index:1;opacity:.5;transition:opacity .6s var(--eo)}
-.credit:hover,.credit:focus-within{opacity:.85}
-.credit a{display:inline-flex;align-items:center;gap:5px;margin-left:3px;color:inherit;font-weight:500;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+.credit{flex:none;width:100%;margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;font-size:14px;letter-spacing:.04em;color:var(--date);position:relative;z-index:1}
+.credit a{display:inline-flex;align-items:center;gap:6px;margin-left:5px;color:var(--kick);font-weight:600;text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
 .credit a:hover{border-bottom-color:currentColor}
-.credit svg{width:15px;height:15px;flex:none}
-.credit img{width:16px;height:16px;flex:none;display:block;border-radius:50%;margin-right:1px}
-html[data-view=share] .credit{padding-top:6px}
+.credit svg{width:17px;height:17px;flex:none}
+.credit img{width:18px;height:18px;flex:none;display:block;border-radius:50%;margin-right:1px}
+html[data-view=share] .credit{padding-top:26px}
 html[data-view=gallery] .credit{margin-top:auto;padding-top:22px}
 html[data-view=gallery] body{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 /* the Gallery before any guest photo: one screen, no scrolling; the couple's photos take whatever height is left */
@@ -370,9 +369,17 @@ html[data-view=gallery] .kick{display:none}
   label{margin-bottom:6px;font-size:13px}input[type=text]{height:50px;font-size:18.5px}
   .hint{font-size:13.5px;margin-top:5px}.btn{height:58px;margin-top:12px;font-size:20px}.small{font-size:13px;margin-top:7px}
 }
+@media (max-height:730px){html[data-view=share] .credit{padding-top:18px}}
 @media (max-height:640px){
+  html[data-view=share] .credit{padding-top:12px}
   .tabs{margin-top:calc(8px + env(safe-area-inset-top))}.tabs button{height:36px}
   .thx{font-size:14.5px}
+}
+@media (max-height:600px){                              /* the smallest screens: everything a notch smaller so the credit keeps its space */
+  html[data-view=share] .memories{min-height:88px}
+  h1{font-size:37px}html[data-style=golden] h1{font-size:25px}
+  .card{padding:13px 15px}input[type=text]{height:46px}.btn{height:54px;margin-top:10px}
+  .thx{margin-top:6px}
 }
 @media (max-height:520px){                              /* a phone on its side: let it scroll rather than squash */
   html[data-view=share],html[data-view=share] body{height:auto;overflow:visible}
